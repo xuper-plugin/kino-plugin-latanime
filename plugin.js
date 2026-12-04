@@ -2,7 +2,8 @@
 var kino_plugin_default = {
   id: "todoanime",
   name: "TodoAnime",
-  version: "0.5.11",
+  version: "0.5.12",
+  telemetry: true,
   apiVersion: 30,
   entry: "plugin.js",
   icon: "icon.png",
@@ -343,7 +344,7 @@ var kino_plugin_default = {
   },
   signature: {
     authorKey: "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    value: "6733841cf4d6063417d91c8b6bd828a9ddcb2feac3b1f177367e195121ad3a14f99bafbcbe7567e6a0a0d1b2a5e56d5ed36c21ab0036bb5bfdfc892de39c7002"
+    value: "83a261aeb4f1479d28ea163815bfc7e9979d580f8b1963625b4a74db6e96f20f8e6685cf9b7416ef7a5ab3b8192b862b2f58b3e41b5797eda34ddd04a82feb05"
   }
 };
 
@@ -388,7 +389,7 @@ function parseCards(html) {
   const seen = /* @__PURE__ */ new Set();
   for (const block of String(html || "").split(/class="[^"]*\bcol-6 my-3[^"]*"/).slice(1)) {
     const href = /href="[^"]*\/anime\/([\w-]+)"/.exec(block);
-    const title = /<h3[^>]*class="[^"]*my-1[^"]*"[^>]*>([^<]+)</.exec(block);
+    const title = /<h[23][^>]*class="[^"]*my-1[^"]*"[^>]*>([^<]+)</.exec(block);
     if (!href || !title || seen.has(href[1])) continue;
     seen.add(href[1]);
     const img = /<img[^>]*?(?:data-src|src)="([^"]+)"/.exec(block);

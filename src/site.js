@@ -29,7 +29,7 @@ export function parseCards(html) {
   const seen = new Set();
   for (const block of String(html || "").split(/class="[^"]*\bcol-6 my-3[^"]*"/).slice(1)) {
     const href = /href="[^"]*\/anime\/([\w-]+)"/.exec(block);
-    const title = /<h3[^>]*class="[^"]*my-1[^"]*"[^>]*>([^<]+)</.exec(block);
+    const title = /<h[23][^>]*class="[^"]*my-1[^"]*"[^>]*>([^<]+)</.exec(block);
     if (!href || !title || seen.has(href[1])) continue;
     seen.add(href[1]);
     const img = /<img[^>]*?(?:data-src|src)="([^"]+)"/.exec(block);
