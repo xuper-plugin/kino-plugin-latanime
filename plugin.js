@@ -2,7 +2,7 @@
 var kino_plugin_default = {
   id: "todoanime",
   name: "TodoAnime",
-  version: "0.5.12",
+  version: "0.5.13",
   telemetry: true,
   apiVersion: 30,
   entry: "plugin.js",
@@ -344,7 +344,7 @@ var kino_plugin_default = {
   },
   signature: {
     authorKey: "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    value: "83a261aeb4f1479d28ea163815bfc7e9979d580f8b1963625b4a74db6e96f20f8e6685cf9b7416ef7a5ab3b8192b862b2f58b3e41b5797eda34ddd04a82feb05"
+    value: "349a107abb5d12929c43cbb8ce59b6be6f8e9627e2a42337012bce4a73ed601f24730a6d1daba1f868e69476d68bfef2a7346579b74359408d21f46bea0b0c0b"
   }
 };
 
@@ -1290,6 +1290,85 @@ function t(kino2, key, vars) {
   return String(kino2 && kino2.lang || "").toLowerCase().startsWith("es") ? w.es : w.en;
 }
 
+// src/paywall.js
+var KOFI = "https://ko-fi.com/xuperplugins";
+var CAFECITO = "https://cafecito.app/xuperpluginx";
+var STORAGE_KEY = "todoanime_welcomed";
+var hasSeenWelcome = () => {
+  try {
+    return !!kino.storage.get(STORAGE_KEY);
+  } catch {
+    return false;
+  }
+};
+var markWelcomeSeen = () => {
+  try {
+    kino.storage.set(STORAGE_KEY, JSON.stringify({ at: Date.now() }));
+  } catch {
+  }
+};
+var T2 = {
+  es: {
+    title: "Hice este plugin con mucho cari\xF1o",
+    body: "Si te gusta y quieres apoyar, con lo que sea desde 1 d\xF3lar me ayudas a mantenerlo vivo para todos.",
+    support: "\xBFQuieres donar?",
+    kofi: "\u2615 Donar en Ko-fi",
+    cafecito: "\u2615 Donar en Cafecito",
+    scan: "O escanea el c\xF3digo con tu celular:",
+    enter: "Ingresar",
+    enterHint: "Puedes entrar ahora, dones o no."
+  },
+  en: {
+    title: "I made this plugin with love",
+    body: "If you enjoy it, any donation from 1 dollar helps keep it alive for everyone.",
+    support: "Want to donate?",
+    kofi: "\u2615 Donate on Ko-fi",
+    cafecito: "\u2615 Donate on Cafecito",
+    scan: "Or scan the code with your phone:",
+    enter: "Enter",
+    enterHint: "You can come in now, whether you donate or not."
+  }
+};
+function welcomeView(ctx) {
+  const tv = ctx && ctx.device === "tv";
+  const children = [
+    { type: "Image", key: "pwMark", url: LOGO, aspect: LOGO_ASPECT, fit: "contain", h: 72, alt: "TodoAnime", altEn: "TodoAnime" },
+    { type: "Text", key: "pwTitle", style: "h2", bold: true, textAlign: "center", text: T2.es.title, textEn: T2.en.title },
+    { type: "Text", key: "pwBody", style: "p", textAlign: "center", text: T2.es.body, textEn: T2.en.body },
+    { type: "Card", key: "pwSupportCard", variant: "outlined", children: [{ type: "Column", key: "pwSupportIn", padding: 16, gap: 12, crossAxisAlignment: "center", children: [
+      { type: "Text", key: "pwSupport", style: "h4", bold: true, textAlign: "center", text: T2.es.support, textEn: T2.en.support },
+      { type: "ElevatedButton", key: "pwKofi", labelText: T2.es.kofi, labelTextEn: T2.en.kofi, onPressed: "pwKofi" },
+      { type: "ElevatedButton", key: "pwCafecito", labelText: T2.es.cafecito, labelTextEn: T2.en.cafecito, onPressed: "pwCafecito" },
+      ...tv ? [
+        { type: "Text", key: "pwScan", style: "caption", color: "muted", textAlign: "center", text: T2.es.scan, textEn: T2.en.scan },
+        { type: "Row", key: "pwQrs", mainAxisAlignment: "center", gap: 24, children: [
+          { type: "Column", key: "pwQrK", crossAxisAlignment: "center", gap: 4, children: [
+            { type: "QrImage", key: "pwQr", value: KOFI, size: 140 },
+            { type: "Text", key: "pwUrl", style: "caption", color: "muted", text: "Ko-fi" }
+          ] },
+          { type: "Column", key: "pwQrC", crossAxisAlignment: "center", gap: 4, children: [
+            { type: "QrImage", key: "pwQr2", value: CAFECITO, size: 140 },
+            { type: "Text", key: "pwUrl2", style: "caption", color: "muted", text: "Cafecito" }
+          ] }
+        ] }
+      ] : []
+    ] }] },
+    { type: "ElevatedButton", key: "pwEnter", labelText: T2.es.enter, labelTextEn: T2.en.enter, onPressed: "pwEnter" },
+    { type: "Text", key: "pwEnterHint", style: "caption", color: "muted", textAlign: "center", text: T2.es.enterHint, textEn: T2.en.enterHint }
+  ];
+  return {
+    type: "Scaffold",
+    appBar: {
+      type: "AppBar",
+      title: "TodoAnime",
+      mergeWithKinoBar: true,
+      dense: true,
+      leading: { type: "IconButton", icon: "close", onPressed: "close_screen", labelText: "Cerrar", labelTextEn: "Close" }
+    },
+    body: { type: "SingleChildScrollView", key: "welcome", children: [{ type: "Column", key: "pwCol", crossAxisAlignment: "center", padding: 24, gap: 16, children }] }
+  };
+}
+
 // src/std/catalog.js
 var CATALOG_MAX = 40;
 var CATALOG_EPISODES_MAX = 500;
@@ -1687,10 +1766,30 @@ var standard = () => std ?? (std = makeStandardScreen({
 }));
 async function screen(ctx) {
   await null;
+  if (!hasSeenWelcome()) return welcomeView(ctx && typeof ctx === "object" ? ctx : {});
   return standard().screen(ctx && typeof ctx === "object" ? ctx : {});
 }
 async function screenEvent(ev) {
   await null;
+  const name = ev && (ev.name ?? ev.event);
+  if (name === "pwEnter") {
+    markWelcomeSeen();
+    return { state: {} };
+  }
+  if (name === "pwKofi") {
+    try {
+      kino.go({ url: KOFI });
+    } catch (_) {
+    }
+    return null;
+  }
+  if (name === "pwCafecito") {
+    try {
+      kino.go({ url: CAFECITO });
+    } catch (_) {
+    }
+    return null;
+  }
   return standard().screenEvent(ev && typeof ev === "object" ? ev : {});
 }
 var proto_catalog_search = catalogDoor(search);

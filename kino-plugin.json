@@ -1,7 +1,7 @@
 {
   "id": "todoanime",
   "name": "TodoAnime",
-  "version": "0.5.13",
+  "version": "0.5.14",
   "telemetry": true,
   "apiVersion": 30,
   "entry": "plugin.js",
@@ -343,6 +343,6 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "349a107abb5d12929c43cbb8ce59b6be6f8e9627e2a42337012bce4a73ed601f24730a6d1daba1f868e69476d68bfef2a7346579b74359408d21f46bea0b0c0b"
+    "value": "a6610e69a19e92e007ceb32e548d1c83bd9e724d2cb4a6c292de9d1665a7c667c38c8a5ff59a85c363abd8fe4569f6390e39bcaf01629a95847b67669c53dc0d"
   }
 }

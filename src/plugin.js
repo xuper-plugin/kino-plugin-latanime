@@ -8,6 +8,7 @@ import { makeStandardScreen } from "./std/index.js";
 import { scoresFromResolver } from "./std/rank.js";
 import { LOGO, LOGO_ASPECT } from "./logo.js";
 import { t } from "./i18n.js";
+import { hasSeenWelcome, markWelcomeSeen, welcomeView, KOFI, CAFECITO } from "./paywall.js";
 
 // Kino waits for every request a call left running before it delivers the call's answer; ask it to drop them once the call settles.
 globalThis.__kinoDropPendingFetches = true;
@@ -363,11 +364,16 @@ const standard = () => (std ??= makeStandardScreen({ snapshot: "xuper-plugin/kin
 
 export async function screen(ctx) {
   await null;
+  if (!hasSeenWelcome()) return welcomeView(ctx && typeof ctx === "object" ? ctx : {});
   return standard().screen(ctx && typeof ctx === "object" ? ctx : {});
 }
 
 export async function screenEvent(ev) {
   await null;
+  const name = ev && (ev.name ?? ev.event);
+  if (name === "pwEnter") { markWelcomeSeen(); return { state: {} }; }
+  if (name === "pwKofi") { try { kino.go({ url: KOFI }); } catch (_) {} return null; }
+  if (name === "pwCafecito") { try { kino.go({ url: CAFECITO }); } catch (_) {} return null; }
   return standard().screenEvent(ev && typeof ev === "object" ? ev : {});
 }
 
