@@ -77,3 +77,11 @@ test("a host the resolver can't open inline is captured in the hidden browser; a
   assert.equal(s.url, "https://cdn.test/cap/master.m3u8");
   assert.deepEqual(captures, [UNKNOWN], "only the unknown host went to the hidden browser");
 });
+
+test("the hoster's subtitles reach the stream (only entries with lang and url); none, no field", async () => {
+  door = ({ url }) => (url === MP4 ? { streams: [{ url: "https://cdn.test/mp4u/video.mp4", kind: "mp4" }], subtitles: [{ lang: "es", url: "https://cdn.test/es.vtt" }, { lang: "en" }, { url: "https://x/y.vtt" }] } : { streams: [], error: "needs_browser" });
+  const s = await plugin.resolve(SLUG);
+  assert.deepEqual(s.subtitles, [{ lang: "es", url: "https://cdn.test/es.vtt" }]);
+  door = () => ({ streams: [{ url: "https://cdn.test/mp4u/video.mp4", kind: "mp4" }], subtitles: [] });
+  assert.equal("subtitles" in (await plugin.resolve(SLUG)), false);
+});

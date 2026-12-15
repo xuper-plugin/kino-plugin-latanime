@@ -2,9 +2,9 @@
 var kino_plugin_default = {
   id: "todoanime",
   name: "TodoAnime",
-  version: "0.5.13",
+  version: "0.5.16",
   telemetry: true,
-  apiVersion: 30,
+  apiVersion: 31,
   entry: "plugin.js",
   icon: "icon.png",
   description: "Anime en espa\xF1ol latino, castellano o subtitulado de latanime.org, con slider, g\xE9neros y buscador.",
@@ -344,8 +344,11 @@ var kino_plugin_default = {
   },
   signature: {
     authorKey: "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    value: "349a107abb5d12929c43cbb8ce59b6be6f8e9627e2a42337012bce4a73ed601f24730a6d1daba1f868e69476d68bfef2a7346579b74359408d21f46bea0b0c0b"
-  }
+    value: "6f21b1691ff81f9dc8754a5e870466ddc0972a0e5a22661e39f5e58fa211b27691d35acb36dfb32415daeae266ae3a8e64370a73b3cc18a8b0062ae0352a3504"
+  },
+  bundles: [
+    "xuper-plugin/kino-plugin-kino-resolver"
+  ]
 };
 
 // src/util/hosts.js
@@ -1621,13 +1624,14 @@ async function resolverInstalled() {
     return (e && e.code) !== "provider_missing";
   }
 }
-function toStream(s) {
+function toStream(s, subs) {
   const headers = { "User-Agent": UA };
   if (s.referer) headers.Referer = s.referer;
   if (Array.isArray(s.headers)) {
     for (const h of s.headers) if (h && h.name) headers[h.name] = String(h.value);
   } else if (s.headers && typeof s.headers === "object") Object.assign(headers, s.headers);
-  return { url: s.url, mime: s.kind === "hls" ? HLS : /\.mp4(\?|$)/i.test(s.url) ? "video/mp4" : HLS, headers };
+  const subtitles = Array.isArray(subs) ? subs.filter((x) => x && x.lang && x.url) : [];
+  return { url: s.url, mime: s.kind === "hls" ? HLS : /\.mp4(\?|$)/i.test(s.url) ? "video/mp4" : HLS, headers, ...subtitles.length ? { subtitles } : {} };
 }
 async function answers(stream) {
   try {
@@ -1675,7 +1679,7 @@ async function resolve(ref) {
       const res = await kino.plugins.call("resolver", "resolve", { url: s.link, referer: SITE + "/" });
       const st = (res && Array.isArray(res.streams) ? res.streams : []).find((x) => x && x.url);
       if (st) {
-        const out2 = toStream(st);
+        const out2 = toStream(st, res.subtitles);
         return await answers(out2) ? out2 : null;
       }
       if (res && res.error === "dead") return null;

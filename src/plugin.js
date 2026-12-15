@@ -215,12 +215,13 @@ async function resolverInstalled() {
 }
 
 /** A resolver stream as a Kino copy: `{ url, mime, headers }`, HLS unless the url ends in .mp4. */
-function toStream(s) {
+function toStream(s, subs) {
   const headers = { "User-Agent": UA };
   if (s.referer) headers.Referer = s.referer;
   if (Array.isArray(s.headers)) { for (const h of s.headers) if (h && h.name) headers[h.name] = String(h.value); }
   else if (s.headers && typeof s.headers === "object") Object.assign(headers, s.headers);
-  return { url: s.url, mime: s.kind === "hls" ? HLS : (/\.mp4(\?|$)/i.test(s.url) ? "video/mp4" : HLS), headers };
+  const subtitles = Array.isArray(subs) ? subs.filter((x) => x && x.lang && x.url) : [];
+  return { url: s.url, mime: s.kind === "hls" ? HLS : (/\.mp4(\?|$)/i.test(s.url) ? "video/mp4" : HLS), headers, ...(subtitles.length ? { subtitles } : {}) };
 }
 
 /** Whether a resolved stream answers: a 2 KB peek (maxBytes + Range, so a whole-file mp4 is not downloaded); an HLS playlist
@@ -273,7 +274,7 @@ export async function resolve(ref) {
     try {
       const res = await kino.plugins.call("resolver", "resolve", { url: s.link, referer: SITE + "/" });
       const st = (res && Array.isArray(res.streams) ? res.streams : []).find((x) => x && x.url);
-      if (st) { const out = toStream(st); return (await answers(out)) ? out : null; }
+      if (st) { const out = toStream(st, res.subtitles); return (await answers(out)) ? out : null; }
       if (res && res.error === "dead") return null;
     } catch (_) { /* provider_missing / failed: the hidden browser may still reach it */ }
     return captureOpen(s.link, budget);
