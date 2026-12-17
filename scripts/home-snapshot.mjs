@@ -17,6 +17,8 @@ const plugin = await import(new URL("src/plugin.js", ROOT).href);
 const std = await import(new URL("src/std/index.js", ROOT).href);
 const { MAX_SLIDES } = await import(new URL("src/std/model.js", ROOT).href);
 // The standard screen is made on the first screen() call; its gate (resolver missing) does not matter here.
+// The one-time welcome screen (0.5.14) returns before that call: go past it as a person tapping "Ingresar" would.
+try { await plugin.screenEvent({ name: "pwEnter" }); } catch (_) {}
 try { await plugin.screen({ state: {}, device: "phone", installed: {} }); } catch (_) { /* the source is set before any await */ }
 const source = std.snapshotSource();
 if (!source) { console.error("no standard screen (std 1.8.1) in this plugin"); process.exit(1); }
