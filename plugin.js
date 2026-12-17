@@ -2,7 +2,7 @@
 var kino_plugin_default = {
   id: "todoanime",
   name: "TodoAnime",
-  version: "0.5.16",
+  version: "0.5.17",
   telemetry: true,
   apiVersion: 31,
   entry: "plugin.js",
@@ -344,7 +344,7 @@ var kino_plugin_default = {
   },
   signature: {
     authorKey: "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    value: "6f21b1691ff81f9dc8754a5e870466ddc0972a0e5a22661e39f5e58fa211b27691d35acb36dfb32415daeae266ae3a8e64370a73b3cc18a8b0062ae0352a3504"
+    value: "4f4b9a90b10ca20affbcb58d82081178c7a448ec1b1da0ee49b06b90ca580ec3ff1fb2503e68dffb464c37c0c642268b73ae7ee877eb978dc5331f5d6d61d405"
   },
   bundles: [
     "xuper-plugin/kino-plugin-kino-resolver"
@@ -387,6 +387,10 @@ function langOf(text) {
   if (/latino/i.test(t2)) return "lat";
   return "sub";
 }
+function yearOf(text) {
+  const m = /(?:[-\s(])((?:19|20)\d\d)\)?$/.exec(String(text || "").trim());
+  return m && Number(m[1]) <= (/* @__PURE__ */ new Date()).getFullYear() + 1 ? m[1] : "";
+}
 function parseCards(html) {
   const out = [];
   const seen = /* @__PURE__ */ new Set();
@@ -397,11 +401,13 @@ function parseCards(html) {
     seen.add(href[1]);
     const img = /<img[^>]*?(?:data-src|src)="([^"]+)"/.exec(block);
     const poster = img ? absolute(img[1]) : "";
+    const year = yearOf(title[1]) || yearOf(href[1]);
     out.push({
       id: href[1],
       ref: href[1],
       title: decode(title[1]).slice(0, 120),
       kind: "series",
+      ...year ? { year } : {},
       ...HTTPS.test(poster) ? { poster } : {},
       lang: langOf(title[1])
     });
@@ -432,6 +438,8 @@ function parseAnime(html) {
       ...still && HTTPS.test(absolute(still[1])) ? { still: absolute(still[1]) } : {}
     });
   }
+  const date = /"datePublished"\s*:\s*"((?:19|20)\d\d)-/.exec(t2);
+  const year = date && Number(date[1]) <= (/* @__PURE__ */ new Date()).getFullYear() + 1 ? date[1] : yearOf(title[1]);
   const p = poster ? absolute(poster[1]) : "";
   const b = og ? absolute(og[1]) : "";
   return {
@@ -439,6 +447,7 @@ function parseAnime(html) {
     overview: overview ? decode(overview[1].replace(/Ver menos/g, "")).slice(0, 1e3) : "",
     ...HTTPS.test(p) ? { poster: p } : {},
     ...HTTPS.test(b) ? { backdrop: b } : {},
+    ...year ? { year } : {},
     genres: genres.slice(0, 12),
     ongoing: /btn-estado estreno/.test(t2),
     episodes: episodes2
@@ -481,7 +490,7 @@ function cardOf(item) {
   if (item.badges) out.badges = item.badges;
   if (item.rating !== void 0) out.rating = item.rating;
   if (item.year !== void 0) out.year = item.year;
-  if (item.ids && item.ids.tmdb) out.ids = { tmdb: item.ids.tmdb };
+  if (item.ids && item.ids.tmdb) out.ids = { ...item.ids.imdb ? { imdb: item.ids.imdb } : {}, tmdb: item.ids.tmdb };
   if (item.lang) out.lang = item.lang;
   if (item.adult === true) out.adult = true;
   return out;
@@ -1536,7 +1545,7 @@ async function episodes(ref) {
   const list = info.episodes.map((e) => ({ season: 1, number: Math.min(99999, Math.max(1, Math.floor(e.number))), ref: e.ref, title: e.title, ...e.still ? { still: e.still } : {} }));
   list.sort((a, b) => a.number - b.number);
   return {
-    series: { title: info.title, overview: info.overview, poster: info.poster, backdrop: info.backdrop, genres: info.genres },
+    series: { title: info.title, ...info.year ? { year: info.year } : {}, overview: info.overview, poster: info.poster, backdrop: info.backdrop, genres: info.genres },
     episodes: list
   };
 }
@@ -1736,6 +1745,7 @@ async function loadTab(tabId) {
     head.forEach((it, i) => {
       if (details[i]) {
         it.overview = details[i].overview;
+        if (details[i].year && !it.year) it.year = details[i].year;
         if (details[i].backdrop) it.backdrop = details[i].backdrop;
       }
     });

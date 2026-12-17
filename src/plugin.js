@@ -127,7 +127,7 @@ export async function episodes(ref) {
   // The site lists the newest episode first.
   list.sort((a, b) => a.number - b.number);
   return {
-    series: { title: info.title, overview: info.overview, poster: info.poster, backdrop: info.backdrop, genres: info.genres },
+    series: { title: info.title, ...(info.year ? { year: info.year } : {}), overview: info.overview, poster: info.poster, backdrop: info.backdrop, genres: info.genres },
     episodes: list,
   };
 }
@@ -325,7 +325,7 @@ async function loadTab(tabId) {
     await settledWithin(5000, Promise.all(head.map(async (it, i) => {
       try { details[i] = parseAnime(await pageText(SITE + "/anime/" + it.ref)); } catch (_) { /* no synopsis for this one */ }
     })));
-    head.forEach((it, i) => { if (details[i]) { it.overview = details[i].overview; if (details[i].backdrop) it.backdrop = details[i].backdrop; } });
+    head.forEach((it, i) => { if (details[i]) { it.overview = details[i].overview; if (details[i].year && !it.year) it.year = details[i].year; if (details[i].backdrop) it.backdrop = details[i].backdrop; } });
   }
   return { rows };
 }

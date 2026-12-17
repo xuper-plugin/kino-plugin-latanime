@@ -23,6 +23,12 @@ export function langOf(text) {
   return "sub";
 }
 
+/** A plausible release year ("2026") from a slug ending in -YYYY or a title ending in (YYYY), else "". */
+export function yearOf(text) {
+  const m = /(?:[-\s(])((?:19|20)\d\d)\)?$/.exec(String(text || "").trim());
+  return m && Number(m[1]) <= new Date().getFullYear() + 1 ? m[1] : "";
+}
+
 /** The anime cards of a listing or search page: `{ id, ref, title, kind: "series", poster, lang }`. */
 export function parseCards(html) {
   const out = [];
@@ -34,8 +40,9 @@ export function parseCards(html) {
     seen.add(href[1]);
     const img = /<img[^>]*?(?:data-src|src)="([^"]+)"/.exec(block);
     const poster = img ? absolute(img[1]) : "";
+    const year = yearOf(title[1]) || yearOf(href[1]);
     out.push({
-      id: href[1], ref: href[1], title: decode(title[1]).slice(0, 120), kind: "series",
+      id: href[1], ref: href[1], title: decode(title[1]).slice(0, 120), kind: "series", ...(year ? { year } : {}),
       ...(HTTPS.test(poster) ? { poster } : {}), lang: langOf(title[1]),
     });
   }
@@ -67,6 +74,9 @@ export function parseAnime(html) {
       ...(still && HTTPS.test(absolute(still[1])) ? { still: absolute(still[1]) } : {}),
     });
   }
+  // JSON-LD datePublished: "1999-10-20".
+  const date = /"datePublished"\s*:\s*"((?:19|20)\d\d)-/.exec(t);
+  const year = date && Number(date[1]) <= new Date().getFullYear() + 1 ? date[1] : yearOf(title[1]);
   const p = poster ? absolute(poster[1]) : "";
   const b = og ? absolute(og[1]) : "";
   return {
@@ -74,6 +84,7 @@ export function parseAnime(html) {
     overview: overview ? decode(overview[1].replace(/Ver menos/g, "")).slice(0, 1000) : "",
     ...(HTTPS.test(p) ? { poster: p } : {}),
     ...(HTTPS.test(b) ? { backdrop: b } : {}),
+    ...(year ? { year } : {}),
     genres: genres.slice(0, 12),
     ongoing: /btn-estado estreno/.test(t),
     episodes,

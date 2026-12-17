@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validate } from "../sdk/validate.mjs";
-import { parseCards, hasNext, parseAnime, parsePlayers, unwrap, seriesOfEpisode, langOf } from "../src/site.js";
+import { yearOf, parseCards, hasNext, parseAnime, parsePlayers, unwrap, seriesOfEpisode, langOf } from "../src/site.js";
 import { listUrl, serversOf, kindOf, metaTitle, metaType } from "../src/plugin.js";
 import { makeMetaCache } from "../src/std/metaCache.js";
 
@@ -142,4 +142,14 @@ test("serversOf with kino-resolver's ranking: the preferred server, then what lo
   const got = serversOf(html, "", null, ranks);
   assert.deepEqual(kinds(got), [links[1], links[2], links[0]]);
   assert.equal(serversOf(html, "mp4upload", null, ranks)[0].link, links[0], "the preferred server still goes first");
+});
+
+test("year comes from the slug, the title or the page's datePublished, as a string", () => {
+  assert.equal(yearOf("magic-knight-rayearth-2026"), "2026");
+  assert.equal(yearOf("Kimi (2019)"), "2019");
+  assert.equal(yearOf("Mob Psycho 100"), "");
+  assert.equal(yearOf("anime-3000"), "");
+  assert.equal(parseCards(CARD("magic-knight-rayearth-2026", "Magic Knight Rayearth", "Latino"))[0].year, "2026");
+  assert.equal(parseAnime(ANIME + '<script>{"datePublished":"1999-10-20","numberOfEpisodes":9}</script>').year, "1999");
+  assert.equal(parseAnime(ANIME).year, undefined);
 });
