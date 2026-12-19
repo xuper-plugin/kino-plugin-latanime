@@ -349,7 +349,7 @@ export const metaType = (title) => (/pel[ií]culas?/i.test(String(title || "")) 
 
 // TodoAnime opens every server through kino-resolver (the hidden-browser capture is only a fallback), so it does not play without it: the screen is the install gate while it is missing, and resolve() refuses.
 let std = null;
-const standard = () => (std ??= makeStandardScreen({ snapshot: "xuper-plugin/kino-plugin-latanime",
+const standard = () => (std ??= makeStandardScreen({ pluginId: "todoanime", snapshot: "xuper-plugin/kino-plugin-latanime",
   kino, name: "TodoAnime", logo: LOGO, logoAspect: LOGO_ASPECT, needsResolver: true, hasSettings: true,
   tabs: [
     { id: "inicio", label: "Inicio", labelEn: "Home" },
@@ -375,7 +375,10 @@ export async function screenEvent(ev) {
   if (name === "pwEnter") { markWelcomeSeen(); return { state: {} }; }
   if (name === "pwKofi") { try { kino.go({ url: KOFI }); } catch (_) {} return null; }
   if (name === "pwCafecito") { try { kino.go({ url: CAFECITO }); } catch (_) {} return null; }
-  return standard().screenEvent(ev && typeof ev === "object" ? ev : {});
+  const e = ev && typeof ev === "object" ? ev : {};
+  // The donation welcome goes first: std's Telegram welcome waits for a later opening (route args make it not a plain opening).
+  if (name === "open" && !hasSeenWelcome()) return standard().screenEvent({ ...e, route: { ...e.route, args: { ...(e.route && e.route.args), tgPaywall: 1 } } });
+  return standard().screenEvent(e);
 }
 
 // std 1.7.0: the catalog door -- the author's other plugins (Da-Video) find titles here through Kino, and Kino opens and

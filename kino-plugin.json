@@ -1,7 +1,7 @@
 {
   "id": "todoanime",
   "name": "TodoAnime",
-  "version": "0.5.17",
+  "version": "0.6.0",
   "telemetry": true,
   "apiVersion": 31,
   "entry": "plugin.js",
@@ -343,7 +343,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "dfce423c050c7781785924188b9479006360971d41f7afc8354a14986596476a1a220fbf07627f399bb3f9f7bbc943259d63b8b34d4a590b2dd6ab80858e3406"
+    "value": "2cd9947165830444cb76cdbf5fc957d5e7f938e4b7bfc8b8f3d09aea2e8222ce9abd80663ea12ed41567c47904afdf0b10269f14952b39d3e0b8cab427c2c508"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver"
