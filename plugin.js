@@ -2,7 +2,7 @@
 var kino_plugin_default = {
   id: "todoanime",
   name: "TodoAnime",
-  version: "0.6.0",
+  version: "0.6.1",
   telemetry: true,
   apiVersion: 31,
   entry: "plugin.js",
@@ -344,7 +344,7 @@ var kino_plugin_default = {
   },
   signature: {
     authorKey: "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    value: "7559cd2c9b8873fbad0960418978680cf5a867622be742d73217a33970f124ec9dfcea38ff1690be8a2ad4d9298e94da3808520f427d1309cb6106bf650d6507"
+    value: "2cd9947165830444cb76cdbf5fc957d5e7f938e4b7bfc8b8f3d09aea2e8222ce9abd80663ea12ed41567c47904afdf0b10269f14952b39d3e0b8cab427c2c508"
   },
   bundles: [
     "xuper-plugin/kino-plugin-kino-resolver"
@@ -1587,13 +1587,15 @@ function welcomeView(ctx) {
   ];
   return {
     type: "Scaffold",
-    appBar: {
+    // TV: no app bar of the plugin's (Kino's own bar, with its close, is shown instead). Kino < 1.1.2 drops the D-pad focus
+    // when the enter button turns busy and it lands on the screen's first stop: with the plugin's X there a second OK closed it.
+    ...tv ? {} : { appBar: {
       type: "AppBar",
       title: "TodoAnime",
       mergeWithKinoBar: true,
       dense: true,
       leading: { type: "IconButton", icon: "close", onPressed: "close_screen", labelText: "Cerrar", labelTextEn: "Close" }
-    },
+    } },
     body: { type: "SingleChildScrollView", key: "welcome", children: [{ type: "Column", key: "pwCol", crossAxisAlignment: "center", padding: 24, gap: 16, children }] }
   };
 }
