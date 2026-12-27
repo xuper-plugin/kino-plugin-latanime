@@ -2,7 +2,7 @@
 var kino_plugin_default = {
   id: "todoanime",
   name: "TodoAnime",
-  version: "0.6.1",
+  version: "0.6.2",
   telemetry: true,
   apiVersion: 31,
   entry: "plugin.js",
@@ -344,7 +344,7 @@ var kino_plugin_default = {
   },
   signature: {
     authorKey: "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    value: "2cd9947165830444cb76cdbf5fc957d5e7f938e4b7bfc8b8f3d09aea2e8222ce9abd80663ea12ed41567c47904afdf0b10269f14952b39d3e0b8cab427c2c508"
+    value: "76795efa070628ed648ff3dcac6289325d8c8ecb19004e84bbfdddfe60b51fd410c788114a70b09041f1deeebf8dc93064d9866017a2376b30202adba58bc20f"
   },
   bundles: [
     "xuper-plugin/kino-plugin-kino-resolver"
@@ -1047,6 +1047,7 @@ function tgWelcomeView(ctx) {
   return { type: "SingleChildScrollView", key: "tgWelcome", flex: 1, children: [{
     type: "Column",
     key: "tgWelcomeColumn",
+    fill: true,
     padding: { compact: 16, expanded: 24 },
     gap: 16,
     crossAxisAlignment: "center",
@@ -1076,6 +1077,7 @@ function tgHandle(event, k) {
 function tgDecorate(tree, ctx) {
   const t2 = tgOf(ctx);
   if (!t2 || !t2.fab && !t2.welcome || !tree || typeof tree !== "object") return tree;
+  if (!t2.welcome && ctx && ctx.device === "tv") return tree;
   if (t2.welcome) {
     return {
       type: "Scaffold",
